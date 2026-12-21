@@ -24,6 +24,20 @@ It saves three NumPy archives under `data/` and regenerates the preview below.
 
 ![Five training writers, one row per writer and one column per digit](results/madbase_samples.png)
 
+## Explore the data
+
+Open [project.ipynb](project.ipynb) in VS Code with the Jupyter extension or
+in JupyterLab. Select the Python environment with the requirements installed,
+then run all cells from the project root. For a browser session, install
+JupyterLab with `python -m pip install jupyterlab` and start it with
+`python -m jupyterlab project.ipynb`.
+
+The first section audits the original archives, verifies that the saved splits
+share no writers or pixel patterns, and compares the training classes.
+It prepares the splits if they are missing. Figures in [results/eda](results/eda/)
+show class counts, handwriting from five writers, dark pixel coverage and
+strokes touching the image border. The notebook does not read volunteer data.
+
 ## Split and duplicate policy
 
 | Split | Images | Writers | Use |
