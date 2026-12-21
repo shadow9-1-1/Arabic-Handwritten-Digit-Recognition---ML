@@ -2,6 +2,29 @@
 
 The goal is to predict the value of one handwritten Eastern Arabic digit (٠ ١ ٢ ٣ ٤ ٥ ٦ ٧ ٨ ٩) per image.
 
+## Live recognition
+
+Open [project.ipynb](project.ipynb) from the repository root and start at
+**Section 7**. Install the packages with `python -m pip install -r requirements.txt`
+in the notebook's Python environment, then restart the kernel if it was already
+running. The demo loads [the saved RBF SVM](models/svm.joblib) without training
+or downloading the dataset. Keep [live_demo.py](live_demo.py) and
+[preprocessing.py](preprocessing.py) alongside the notebook.
+
+1. Run both cells in Section 7.1 to load the classifier and prediction functions.
+2. Run Section 7.2 and select **Choose images**. Pick one or more PNG or JPEG
+   files, each containing one isolated digit. Use the image menu to review them.
+3. For a file path instead, run `prediction = predict_digit("digit.png")` after
+   Section 7.1. This also works without interactive widgets.
+4. To draw directly, run Section 7.4 in a notebook viewer with `ipycanvas`
+   support. Release the pointer to predict and clear the pad between digits.
+
+The result shows the original image, the 28 × 28 input, the predicted class
+and its Eastern Arabic numeral. The SVM reports pairwise wins out of nine.
+These votes have no calibrated probability interpretation. The demo does
+not write image files. Clear private previews and widget state before sharing
+a saved notebook.
+
 ## Prepare the dataset
 
 We use [MADBase from the American University in Cairo](https://datacenter.aucegypt.edu/shazeem/),
