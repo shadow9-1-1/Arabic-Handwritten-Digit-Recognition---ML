@@ -57,6 +57,31 @@ from preprocessing import preprocess_image
 features = preprocess_image("digit.png")  # (1, 784)
 ```
 
+## Logistic Regression
+
+Section 3 of [project.ipynb](project.ipynb) fits four multinomial Logistic
+Regression models with L2 regularization on 49,943 training images. We choose
+the highest validation macro F1 across 9,989 images from 100 different writers.
+The selected model (`C=0.1`) reached 97.03% validation accuracy and 0.9703
+macro F1. The official test and volunteer sets remain reserved for final evaluation.
+
+The [validation results](results/logistic_regression/) include timings, per-class
+metrics, the confusion matrix, example errors and pixel weights. Running the
+notebook recreates the model and results. To predict without retraining, install
+the pinned scikit-learn version in `requirements.txt` and load the trusted model
+from the project root.
+
+```python
+import joblib
+from preprocessing import preprocess_image
+
+model = joblib.load("models/logistic_regression.joblib")
+probabilities = model.predict_proba(preprocess_image("digit.png"))[0]
+index = probabilities.argmax()
+label = int(model.classes_[index])
+print(label, "٠١٢٣٤٥٦٧٨٩"[label], f"{probabilities[index]:.1%}")
+```
+
 ## Split and duplicate policy
 
 | Split | Images | Writers | Use |
