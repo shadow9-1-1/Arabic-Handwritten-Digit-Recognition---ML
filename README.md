@@ -36,7 +36,7 @@ The first section audits the original archives, verifies that the saved splits
 share no writers or pixel patterns, and compares the training classes.
 It prepares the splits if they are missing. Figures in [results/eda](results/eda/)
 show class counts, handwriting from five writers, dark pixel coverage and
-strokes touching the image border. The notebook does not read volunteer data.
+strokes touching the image border. Only the final evaluation reads volunteer data.
 
 ## Preprocess digit images
 
@@ -128,6 +128,31 @@ index = scores.argmax()
 label = int(mlp.classes_[index])
 print(label, "٠١٢٣٤٥٦٧٨٩"[label], f"{scores[index]:.1%}")
 ```
+
+## Final evaluation
+
+Section 6 of [project.ipynb](project.ipynb) runs independently with the saved
+classifiers, validation score tables and prepared MADBase test split. Run
+`python dataset.py` first if the split is missing. Start at Section 6 to
+evaluate the saved models without training them again.
+
+| Saved classifier | MADBase accuracy | MADBase macro F1 | Volunteer accuracy | Volunteer macro F1 |
+| --- | ---: | ---: | ---: | ---: |
+| Logistic Regression | 9,659/10,000 (96.59%) | 0.9659 | 48/50 (96%) | 0.9568 |
+| RBF SVM | 9,858/10,000 (98.58%) | 0.9858 | 50/50 (100%) | 1.0000 |
+| MLP | 9,831/10,000 (98.31%) | 0.9831 | 50/50 (100%) | 1.0000 |
+
+The RBF SVM led on validation macro F1 and had the highest MADBase test
+accuracy. The MLP was faster for batch prediction. Both recognized every
+digit in five on-screen submissions. These results cover a small set of
+drawings, and performance on photographs remains unmeasured.
+
+The [final results](results/final/) include separate comparison tables,
+per-digit scores, confusion matrices, timings and example MADBase errors.
+The volunteer evaluation requires the private `external_test/labels.csv` and
+matching images. Without the labels the notebook skips those computations.
+Individual volunteer predictions and error sheets stay in the Git-ignored
+`data/final-private/` folder.
 
 ## Split and duplicate policy
 
