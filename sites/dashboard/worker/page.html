@@ -1,0 +1,283 @@
+<!doctype html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Handwriting submissions · بخطّك</title>
+<style>
+@font-face{font-family:Vazir;src:url(data:font/woff2;base64,FONT_BYTES) format("woff2");font-weight:100 900;font-display:swap}
+*{box-sizing:border-box}
+:root{font-family:"Segoe UI",system-ui,sans-serif;color:#152f2b;background:#f5f8f4;--green:#006957;--line:#d8e3dc;--muted:#506762;font-variant-numeric:tabular-nums}
+body,h1,h2,p{margin:0}
+[hidden]{display:none!important}
+button,a{font:inherit;color:inherit;border:0;background:none;padding:0;display:inline-flex;align-items:center;justify-content:center;gap:8px;cursor:pointer;border-radius:10px;min-height:44px;min-width:44px}
+button:hover{background:#e0ede7}
+button:disabled{cursor:default;opacity:.4}
+:focus-visible{outline:3px solid #d68019;outline-offset:3px}
+svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.wrap{max-width:1220px;width:92%;margin:auto}
+header{border-bottom:1px solid var(--line);background:white}
+nav,.line,.brand,.lock,.live,.top,.bottom,.rowhead{display:flex;align-items:center}
+nav,.line,.top,.bottom,.rowhead{justify-content:space-between}
+nav{min-height:80px}
+.brand{gap:10px;font:850 1.85rem Vazir,sans-serif;color:var(--green)}
+.brand svg{height:42px;width:42px}
+.lock,.live{color:var(--muted);gap:7px;font-size:.9rem;font-weight:600}
+.lock svg{width:17px}
+main{padding:clamp(28px,5vw,64px) 0}
+.top{gap:32px}
+h1{font-size:clamp(1.9rem,3.1vw,2.65rem);line-height:1.16;letter-spacing:-.036em;font-weight:680}
+p{color:var(--muted);line-height:1.6}
+.top p{margin-top:10px;font-size:1.05rem}
+.goal{width:300px;max-width:100%;min-width:220px}
+.goal .line{align-items:baseline;font-size:.94rem;gap:12px;color:var(--muted)}
+.goal strong{font-size:1.25rem;color:var(--green)}
+progress{display:block;appearance:none;width:100%;height:10px;border:none;background:#dce7e0;border-radius:10px;overflow:hidden;margin-top:12px;accent-color:var(--green)}
+progress::-webkit-progress-bar{background:transparent}
+progress::-webkit-progress-value{background:var(--green);border-radius:10px}
+progress::-moz-progress-bar{background:var(--green)}
+.tools{margin:40px 0 14px;gap:12px;flex-wrap:wrap}
+.live{color:#006957}
+#dot{border-radius:50%;height:9px;width:9px;background:currentColor}
+#checked{font-weight:400;color:var(--muted);margin-left:5px}
+#refresh{width:38px;min-width:38px;min-height:38px}
+#refresh svg{width:18px}
+#refresh[aria-busy=true] svg{animation:turn 1s linear infinite}
+@keyframes turn{to{transform:rotate(360deg)}}
+@media(prefers-reduced-motion:reduce){#refresh svg{animation:none!important}}
+.live.wait{color:#94510a}
+#sort{gap:6px;color:#274944;font-weight:600;min-height:38px;padding:0 8px;font-size:.91rem}
+#sort svg{width:18px}
+#problem{font-size:.95rem;color:#893c0a;margin-bottom:10px}
+.board{border:1px solid #cddcd4;border-radius:16px;background:white;overflow:hidden}
+.grid{display:grid;grid-template-columns:105px repeat(10,minmax(0,1fr));gap:clamp(5px,.85vw,12px);padding:18px 20px;align-items:center}
+.head{background:#e7f0e9;padding-block:13px;color:#42645b;font-weight:600;font-size:.92rem}
+.digit{text-align:center;font:650 1.48rem/1.35 Vazir,sans-serif;color:#143d35}
+.digit small{font:500 .84rem "Segoe UI",sans-serif;margin-left:7px;color:#506762}
+.row{border-top:1px solid var(--line)}
+.rowhead{flex-direction:column;align-items:start;gap:4px}
+.rowhead b{font-size:1.08rem}
+.rowhead span{font-size:.84rem;color:var(--muted)}
+.sample{border:1px solid #dce6e1;background:#fff;min-width:0;min-height:0;gap:0;flex-direction:column;overflow:hidden}
+.sample:hover{border-color:#00725e;background:white;box-shadow:0 3px 8px #16493612}
+.sample:hover canvas{transform:scale(1.06)}
+canvas{display:block;max-width:100%;height:auto;aspect-ratio:1}
+.sample canvas{width:100%;min-width:0}
+.sample .digit{display:none}
+#empty{padding:50px 20px;text-align:center}
+.foot{margin-top:18px;font-size:.94rem}
+dialog{color:inherit;border:0;border-radius:20px;max-width:min(490px,94vw);width:100%;padding:18px 22px}
+dialog::backdrop{background:#09231dd1}
+dialog .digit{font-size:2rem;color:#113a31;min-width:54px;padding:6px 0;background:#ffdf89;border-radius:12px}
+h2{font-size:1.3rem}
+#detail{display:flex;gap:12px;align-items:center}
+#detail p{font-size:.9rem}
+#large{border-radius:12px;border:1px solid var(--line);margin:18px auto;width:min(100%,52svh)}
+.bottom{gap:6px}
+.bottom button{background:#e7f0eb}
+.bottom button:hover{background:#d1e5da}
+.bottom a{color:white;background:var(--green);padding:0 16px;text-decoration:none;font-weight:600}
+.bottom a:hover{background:#045345}
+@media(max-width:900px){
+.grid{grid-template-columns:78px repeat(10,minmax(0,1fr));padding-inline:12px}
+.digit small{display:none}
+.top{flex-direction:column;align-items:stretch;gap:22px}
+.goal{width:100%}
+.tools{margin-top:24px}
+}
+@media(max-width:720px){
+nav{min-height:66px}
+.brand{font-size:1.55rem}
+.brand svg{width:36px;height:36px}
+.board{border:0;background:none;overflow:visible}
+.grid{grid-template-columns:repeat(5,1fr);padding:14px;gap:8px}
+.head{display:none}
+.row{background:white;border:1px solid var(--line);border-radius:14px;margin-bottom:14px}
+.rowhead{flex-direction:row;grid-column:1/-1;align-items:center;padding-bottom:5px}
+.sample .digit{display:block;width:100%;background:#edf4ef;line-height:1.5;font-size:1.2rem}
+.top p{font-size:1rem}
+#checked{font-size:.8rem;margin-left:1px}
+#sort{padding-inline:3px;font-size:.85rem}
+dialog{padding:16px}
+}
+@media(max-width:380px){#checked{display:none}.grid{padding:10px;gap:5px}}
+</style>
+</head>
+<body>
+<header><nav class="wrap">
+<div class="brand" dir="rtl"><svg viewBox="0 0 44 44" aria-hidden="true"><rect width="44" height="44" rx="13" fill="#006957" stroke="none"/><g stroke="white" stroke-width="2.7"><path d="M13 27l1.5-6L27 8.5q1.7-1.7 3.4 0l3 3q1.7 1.7 0 3.4L21 27.3 13 29zM24.5 11l7 7M14 21l7 6"/><path d="M8 36Q13 31 20 34T36 32" stroke="#ffdc82"/></g></svg>بخطّك</div>
+<span class="lock"><svg viewBox="0 0 24 24"><rect x="4" y="10" width="16" height="12" rx="3"/><path d="M7 10V7a5 5 0 0 1 10 0v3M12 15v2"/></svg>Owner only</span>
+</nav></header>
+<main class="wrap">
+<div class="top">
+<div><h1>Handwriting submissions</h1><p id="summary" aria-live="polite">Checking for completed sets…</p></div>
+<div class="goal"><div class="line"><strong id="count">— / 50 samples</strong><span id="percent">Collection goal</span></div>
+<progress id="progress" aria-label="Samples collected" max="50"></progress></div>
+</div>
+<div class="line tools">
+<div class="live wait" id="status"><span id="dot"></span><span id="state">Connecting</span><span id="checked"></span>
+<button id="refresh" title="Refresh submissions" aria-label="Refresh submissions"><svg viewBox="0 0 24 24"><path d="M21 4v6h-6M3 20v-6h6M3.6 9a9 9 0 0 1 16.8-1L21 10M3 14l.6 2a9 9 0 0 0 16.8-1"/></svg></button>
+</div>
+<button id="sort" title="Change submission order"><svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h11M4 18h6"/></svg><span id="order">Newest first</span></button>
+</div>
+<p hidden id="problem" role="alert"></p>
+<div class="board">
+<div class="head grid" id="columns"><span>Set ID</span></div>
+<div id="rows"></div>
+<p id="empty">Loading handwriting…</p>
+</div>
+<p class="foot">Each set is one anonymous submission. Confirm that at least five different people contributed before evaluation.</p>
+</main>
+<dialog id="viewer" aria-labelledby="previewTitle">
+<div class="line"><div id="detail"><div class="digit" id="label"></div>
+<div><h2 id="previewTitle"></h2><p id="position"></p></div></div>
+<button id="close" aria-label="Close preview"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M6 18 18 6"/></svg></button></div>
+<canvas id="large" width="512" height="512"></canvas>
+<div class="bottom">
+<button id="prev" aria-label="Previous digit"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button>
+<a id="save" download><svg viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4"/></svg>Save PNG</a>
+<button id="next" aria-label="Next digit"><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button>
+</div>
+</dialog>
+<script>
+const $=id=>document.getElementById(id)
+const glyph='٠١٢٣٤٥٦٧٨٩'
+const code=n=>'S'+String(n).padStart(3,'0')
+const sets=new Map()
+let selected, digit=0, newest=true, busy=false, timer, last=0
+for(let i=0;i<10;i++){
+  const label=document.createElement('div')
+  label.className='digit'
+  label.textContent=glyph[i]
+  const num=document.createElement('small')
+  num.textContent=i
+  label.append(num)
+  $('columns').append(label)
+}
+function paint(canvas,lines){
+  const ctx=canvas.getContext('2d')
+  ctx.fillStyle='#fff'
+  ctx.fillRect(0,0,512,512)
+  ctx.strokeStyle=ctx.fillStyle='#101b19'
+  ctx.lineWidth=16
+  ctx.lineCap=ctx.lineJoin='round'
+  for(const line of lines){
+    ctx.beginPath()
+    ctx.arc(...line[0],8,0,Math.PI*2)
+    ctx.fill()
+    ctx.beginPath()
+    ctx.moveTo(...line[0])
+    for(const p of line)ctx.lineTo(...p)
+    ctx.stroke()
+  }
+}
+function preview(n){
+  digit=(n+10)%10
+  $('label').textContent=glyph[digit]
+  $('previewTitle').textContent=code(selected.seq)+' · Digit '+digit
+  $('position').textContent=(digit+1)+' of 10'
+  paint($('large'),selected.digits[digit])
+  $('save').href=$('large').toDataURL('image/png')
+  $('save').download=code(selected.seq)+'_'+digit+'.png'
+  if(!$('viewer').open)$('viewer').showModal()
+}
+$('close').onclick=()=>$('viewer').close()
+$('prev').onclick=()=>preview(digit-1)
+$('next').onclick=()=>preview(digit+1)
+$('viewer').onkeydown=e=>{
+  if(e.key==='ArrowLeft'||e.key==='ArrowRight'){
+    e.preventDefault()
+    preview(digit+(e.key==='ArrowRight'?1:-1))
+  }
+}
+function addRow(entry){
+  const row=document.createElement('div')
+  row.className='row grid'
+  const name=code(entry.seq)
+  const heading=document.createElement('div')
+  heading.className='rowhead'
+  const id=document.createElement('b'), count=document.createElement('span')
+  id.textContent=name
+  count.textContent='10 digits'
+  heading.append(id,count)
+  row.append(heading)
+  entry.digits.forEach((lines,i)=>{
+    const button=document.createElement('button')
+    button.className='sample'
+    button.setAttribute('aria-label','Enlarge '+name+' digit '+i)
+    const label=document.createElement('span')
+    label.className='digit'
+    label.textContent=glyph[i]
+    const canvas=document.createElement('canvas')
+    canvas.width=canvas.height=144
+    canvas.getContext('2d').scale(144/512,144/512)
+    paint(canvas,lines)
+    button.append(label,canvas)
+    button.onclick=()=>{selected=entry;preview(i)}
+    row.append(button)
+  })
+  if(newest)$('rows').prepend(row)
+  else $('rows').append(row)
+  sets.set(entry.seq,entry)
+  last=Math.max(last,entry.seq)
+}
+$('sort').onclick=()=>{
+  newest=!newest
+  $('order').textContent=newest?'Newest first':'Oldest first'
+  $('rows').replaceChildren(...Array.from($('rows').children).reverse())
+}
+function updateCounts(){
+  const n=sets.size, total=n*10
+  $('count').textContent=total+' / 50 samples'
+  $('percent').textContent=total>=50?'Goal reached':(50-total)+' to go'
+  $('progress').value=total
+  $('empty').hidden=n>0
+  $('empty').textContent='Waiting for the first complete set of ten digits.'
+  $('summary').textContent=n+' complete '+(n===1?'set':'sets')+' · '+n+' per digit'
+  $('sort').hidden=n<2
+}
+async function refresh(){
+  if(busy || document.hidden)return
+  clearTimeout(timer)
+  busy=true
+  $('refresh').setAttribute('aria-busy','true')
+  const controller=new AbortController()
+  const timeout=setTimeout(()=>controller.abort(),13000)
+  try{
+    const auth=await fetch('/api/ticket',{cache:'no-store',signal:controller.signal})
+    if(!auth.ok)throw new Error()
+    const {ticket}=await auth.json()
+    const response=await fetch('https://bi-khattak-digits-253.shadow-6431.chatgpt.site/api/review',{
+      cache:'no-store',credentials:'omit',redirect:'error',
+      headers:{'X-Review':ticket,'X-After':String(last)},signal:controller.signal
+    })
+    if(!response.ok||!response.headers.get('content-type')?.includes('application/json'))throw new Error()
+    const entries=await response.json()
+    for(const entry of entries)if(!sets.has(entry.seq))addRow(entry)
+    if(entries.length||!last)updateCounts()
+    $('status').classList.remove('wait')
+    $('state').textContent='Live'
+    $('checked').textContent='Checked '+new Date().toLocaleTimeString('en-GB')
+    $('problem').hidden=true
+  }catch{
+    $('status').classList.add('wait')
+    $('state').textContent='Reconnecting'
+    $('problem').textContent='Could not refresh. Retrying in five seconds. If this continues, reload to sign in again.'
+    $('problem').hidden=false
+    if(!last){
+      $('summary').textContent='Waiting for a connection'
+      $('empty').textContent='Submissions are temporarily unavailable.'
+    }
+  }finally{
+    clearTimeout(timeout)
+    busy=false
+    $('refresh').removeAttribute('aria-busy')
+    if(!document.hidden)timer=setTimeout(refresh,5000)
+  }
+}
+$('refresh').onclick=refresh
+document.addEventListener('visibilitychange',()=>document.hidden?clearTimeout(timer):refresh())
+window.addEventListener('online',refresh)
+refresh()
+</script>
+</body></html>

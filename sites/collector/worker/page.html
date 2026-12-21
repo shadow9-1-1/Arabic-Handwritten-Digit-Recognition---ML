@@ -1,0 +1,290 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#f6f8f4">
+<meta name="referrer" content="no-referrer">
+<title>بخطّك | اكتب الأرقام العربية</title>
+<style>
+@font-face{font-family:Vazir;src:url(data:font/woff2;base64,FONT_BYTES) format("woff2");font-weight:100 900;font-display:swap}
+*{box-sizing:border-box}
+:root{font-family:Vazir,Tahoma,sans-serif;color:#132f2b;--green:#006957;--muted:#506662;--line:#d3ded7;background:#f5f8f4}
+body{margin:0;padding:0 22px 28px;min-height:100svh}
+[hidden]{display:none!important}
+button,input{font:inherit;color:inherit;accent-color:var(--green)}
+button{cursor:pointer;background:none;border:none;font-weight:650;min-height:44px;display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:4px 12px;border-radius:12px;touch-action:manipulation}
+button:not(:disabled):hover{background:#deece5}
+button:disabled{cursor:default;color:#72827c}
+button:focus-visible,input:focus-visible{outline:3px solid #cb7917;outline-offset:3px}
+svg{height:21px;width:21px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+header{max-width:990px;display:flex;align-items:center;justify-content:space-between;margin:auto;padding:22px 0;border-bottom:1px solid var(--line)}
+.brand{display:flex;align-items:center;gap:10px;color:#075d4f;font-size:1.72rem;font-weight:850}
+.brand svg{width:42px;height:42px}
+#help{font-size:.95rem;color:var(--green);padding-inline:7px}
+main{max-width:890px;margin:auto}
+#work{display:grid;grid-template-columns:1fr min(45vw,422px);align-items:center;gap:clamp(32px,7vw,100px);padding-top:clamp(28px,7svh,86px)}
+#prompt{display:flex;flex-direction:column;align-items:flex-start}
+#glyph{display:grid;place-items:center;background:#ffdc82;border-radius:50%;width:120px;aspect-ratio:1;font-size:5.7rem;line-height:1;color:#193732;font-family:Tahoma,Arial,sans-serif;margin-bottom:22px}
+h1,h2,p{margin:0}
+h1{font-size:clamp(2rem,3.2vw,2.78rem);font-weight:820;line-height:1.5}
+p{color:var(--muted);font-size:1.06rem;line-height:1.85}
+#progress{margin-top:44px}
+#count{display:flex;justify-content:space-between;align-items:center;margin-bottom:9px;font-size:.95rem;color:var(--muted)}
+#count b{color:var(--green)}
+#bars{display:flex;gap:5px}
+#bars span{height:6px;flex:1;border-radius:5px;background:#d3e1d9}
+#bars .done{background:#00826a}
+#bars .now{background:#ce8b1b}
+#pad{position:relative;width:100%;aspect-ratio:1;background-color:white;background-image:radial-gradient(#dbe6e2 1.1px,transparent 1.3px);background-size:20px 20px;background-position:center;border-radius:20px;border:1.5px solid #aac4b9;overflow:hidden;direction:ltr}
+#pad svg{width:100%;height:100%;position:absolute;inset:0;color:#71a297;stroke-width:2;pointer-events:none}
+canvas{display:block;width:100%;height:100%}
+#ink{position:absolute;inset:0;touch-action:none;cursor:crosshair;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+#hint{position:absolute;inset:0;display:grid;place-content:center;justify-items:center;color:#66807a;font-size:1.18rem;pointer-events:none}
+#hint svg{width:44px;height:44px;position:static;margin-bottom:6px;stroke-width:1.5}
+.tools,.actions{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.tools{padding-block:7px 12px}
+.tools button{padding-inline:6px}
+.actions button{min-height:54px}
+.primary{background:var(--green);color:white;flex:1;font-size:1.1rem}
+.primary:not(:disabled):hover{background:#085343}
+.primary:disabled{color:#536b64;background:#dce7e1}
+#prev{border:1px solid #bdcec5;min-width:26%}
+#review,#message{max-width:630px;margin:clamp(30px,7vh,85px) auto;text-align:center}
+#tiles{display:grid;grid-template-columns:repeat(5,1fr);gap:10px;margin:24px 0}
+#tiles button{flex-direction:column;gap:0;border:1px solid var(--line);background:white;padding:6px;color:var(--green);font-size:1.3rem;min-width:0}
+#tiles button:hover{border-color:var(--green)}
+#tiles canvas{height:auto;aspect-ratio:1}
+label{display:flex;gap:10px;text-align:right;align-items:flex-start;line-height:1.8;cursor:pointer;margin:20px 0}
+input{flex:none;width:21px;height:21px;margin:4px 0}
+#send{width:100%;min-height:54px}
+#error{color:#9b3325;text-align:center;margin-top:14px}
+#message svg{height:60px;width:60px;color:var(--green);margin-bottom:18px}
+dialog{width:min(420px,91vw);border:none;border-radius:20px;padding:26px;color:inherit}
+dialog p{margin:14px 0}
+dialog button{width:100%}
+dialog::backdrop{background:#112e296e}
+#note{text-align:center;font-size:.91rem;margin:26px 0 0}
+@media(max-width:740px){
+body{padding:0 16px 20px}
+header{max-width:440px;padding:8px 0}
+.brand{font-size:1.45rem}
+.brand svg{width:36px;height:36px}
+#work{display:block;max-width:440px;margin:auto;padding-top:14px}
+#prompt{flex-direction:row;align-items:center;gap:14px}
+#glyph{width:68px;font-size:3.35rem;flex:none;margin:0}
+h1{font-size:1.55rem}
+p{font-size:1rem;line-height:1.65}
+#progress{margin:14px 0 16px}
+#count{font-size:.875rem;margin:0 0 4px}
+#canvasArea{max-width:min(100%,max(248px,calc(100svh - 394px)));margin:auto}
+.tools{padding-block:3px 8px}
+#note{margin-top:14px;font-size:.86rem}
+#tiles{gap:5px}
+#tiles button{padding:4px;border-radius:8px}
+#review{margin-top:20px}
+}
+</style>
+</head>
+<body>
+<header>
+<div class="brand"><svg viewBox="0 0 44 44" aria-hidden="true"><rect width="44" height="44" rx="13" fill="#006957" stroke="none"/><g stroke="white" stroke-width="2.7"><path d="M13 27l1.5-6L27 8.5q1.7-1.7 3.4 0l3 3q1.7 1.7 0 3.4L21 27.3 13 29zM24.5 11l7 7M14 21l7 6"/><path d="M8 36Q13 31 20 34T36 32" stroke="#ffdc82"/></g></svg>بخطّك</div>
+<button id="help"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.5"/><path d="M9 9a3 3 0 1 1 5 2.2c-1 .8-2 1-2 2.8M12 17h.01"/></svg>طريقة المشاركة</button>
+</header>
+<main>
+<section id="work" hidden>
+<div>
+<div id="prompt">
+<div id="glyph" aria-hidden="true"></div>
+<div><h1 aria-live="polite" id="title"></h1><p>اكتب بإصبعك أو بالقلم داخل المربّع.</p></div>
+</div>
+<div id="progress"><div id="count"><span>تقدّمك</span><b id="counter"></b></div><div id="bars" aria-hidden="true"></div></div>
+</div>
+<div id="canvasArea">
+<div id="pad">
+<svg viewBox="0 0 400 400" aria-hidden="true"><path d="M24 49V30Q24 24 30 24H49M351 24H370Q376 24 376 30V49M376 351V370Q376 376 370 376H351M49 376H30Q24 376 24 370V351"/></svg>
+<div id="hint"><svg viewBox="0 0 32 32"><path d="m7 24 2-7L23 3q1.5-1.5 3 0l3 3q1.5 1.5 0 3L15 23l-8 2ZM20 6l6 6M9 17l6 6M3 29c8-5 14 4 24-1"/></svg>اكتب هنا</div>
+<canvas id="ink" width="512" height="512" aria-label="مساحة كتابة الرقم"></canvas>
+</div>
+<div class="tools">
+<button id="undo"><svg viewBox="0 0 24 24"><path d="M21 10h-11a6 6 0 0 0 0 12h3M15 4l6 6-6 6"/></svg>تراجع</button>
+<button id="clear"><svg viewBox="0 0 24 24"><path d="m3 12 10-10 9 9-10 10H9l-6-6Z M7 8l9 9 M12 21h10"/></svg>مسح الكل</button>
+</div>
+<div class="actions"><button id="prev">السابق</button><button id="next" class="primary">التالي</button></div>
+</div>
+</section>
+<section id="review" hidden>
+<h1>راجع أرقامك</h1><p>تأكّد أن كل رقم يطابق المكتوب فوقه. اضغط عليه لتعديله.</p>
+<div id="tiles"></div>
+<label><input type="checkbox" id="consent">أوافق على استخدام كتابتي لاختبار نموذج التعرّف على الأرقام وتسليمها ضمن المشروع الدراسي بدون اسمي.</label>
+<button class="primary" id="send" disabled>إرسال الأرقام العشرة</button>
+</section>
+<section id="message"><svg id="success" hidden viewBox="0 0 32 32"><circle cx="16" cy="16" r="14" fill="#e2f4ec"/><path d="M9 16l5 5 9-10"/></svg><h1 id="headline">لحظة من فضلك…</h1><p id="detail"></p><button id="retry" hidden>إعادة المحاولة</button></section>
+<p role="alert" id="error"></p>
+<p id="note" hidden>مشاركة واحدة لكل شخص · ١٠ أرقام بخطّك وبدون اسمك</p>
+</main>
+<dialog id="info"><h2>طريقة المشاركة</h2>
+<p>اكتب الرقم الظاهر باللون الأصفر بخطّك الطبيعي، ثم اضغط على «التالي». الصفر العربي ٠ نقطة صغيرة، ويمكنك كتابته بلمسة واحدة.</p>
+<p>بعد كتابة الأرقام العشرة، راجعها وعدّل أي رقم قبل الإرسال. سنستخدم الصور لاختبار نموذج تعلّم آلي ضمن مشروع دراسي.</p>
+<p>شارك مرة واحدة فقط. لا نطلب اسمك أو رقم هاتفك.</p>
+<button class="primary" id="close">فهمت</button></dialog>
+<script>
+const $=id=>document.getElementById(id)
+const canvas=$('ink'), names=['صفر','واحد','اثنين','ثلاثة','أربعة','خمسة','ستة','سبعة','ثمانية','تسعة']
+const arabic=n=>String(n).replace(/[0-9]/g,d=>'٠١٢٣٤٥٦٧٨٩'[d])
+const invite=location.hash.slice(1), key='digits-'+invite
+let pointer=null, editing=false, busy=false, index=0, digits=Array.from({length:10},()=>[])
+let id=Array.from(crypto.getRandomValues(new Uint8Array(16)),n=>n.toString(16).padStart(2,'0')).join('')
+const put=()=>{try{sessionStorage.setItem(key,JSON.stringify({id,digits,index,editing}))}catch{}}
+const show=name=>{
+  for(const section of ['work','review','message']) $(section).hidden=section!==name
+  $('note').hidden=name!=='work'
+  $('error').textContent=''
+}
+function message(head,detail,ok=false,retry=false){
+  show('message')
+  $('headline').textContent=head
+  $('detail').textContent=detail
+  $('success').toggleAttribute('hidden',!ok)
+  $('retry').hidden=!retry
+}
+$('help').onclick=()=>$('info').showModal()
+$('close').onclick=()=>$('info').close()
+$('retry').onclick=()=>location.reload()
+function paint(target, lines){
+  const ctx=target.getContext('2d')
+  ctx.clearRect(0,0,512,512)
+  ctx.fillStyle=ctx.strokeStyle='#112923'
+  ctx.lineWidth=16
+  ctx.lineCap=ctx.lineJoin='round'
+  for(const line of lines){
+    ctx.beginPath()
+    ctx.arc(...line[0],8,0,Math.PI*2)
+    ctx.fill()
+    ctx.beginPath()
+    ctx.moveTo(...line[0])
+    for(const p of line) ctx.lineTo(...p)
+    ctx.stroke()
+  }
+}
+function enough(d,i){
+  if(i===0)return d.length>0
+  return d.reduce((len,line)=>len+line.reduce((total,[x,y],k)=>k?total+Math.hypot(x-line[k-1][0],y-line[k-1][1]):total,0),0)>=24
+}
+function redraw(){
+  const d=digits[index]
+  paint(canvas,d)
+  $('hint').hidden=d.length>0
+  $('clear').disabled=$('undo').disabled=!d.length
+  $('next').disabled=!enough(d,index)
+}
+function drawPage(){
+  show('work')
+  $('title').textContent='اكتب الرقم '+names[index]
+  $('glyph').textContent=arabic(index)
+  $('counter').textContent=arabic(index+1)+' من ١٠'
+  $('bars').replaceChildren(...digits.map((d,i)=>{
+    const item=document.createElement('span')
+    item.className=i===index?'now':enough(d,i)?'done':''
+    return item
+  }))
+  $('prev').hidden=!index||editing
+  $('next').textContent=editing?'العودة للمراجعة':index===9?'مراجعة الأرقام':'التالي'
+  redraw()
+  put()
+}
+function point(e){
+  const b=canvas.getBoundingClientRect()
+  return [(e.clientX-b.left)/b.width,(e.clientY-b.top)/b.height].map(x=>Math.max(0,Math.min(511,Math.round(512*x))))
+}
+canvas.onpointerdown=e=>{
+  if(pointer!==null||e.button!==0||busy)return
+  if(digits[index].length>=32){$('error').textContent='عدد الخطوط كبير. امسح الرقم واكتبه من جديد.';return}
+  e.preventDefault()
+  canvas.setPointerCapture(e.pointerId)
+  pointer=e.pointerId
+  digits[index].push([point(e)])
+  redraw()
+}
+function move(e){
+  if(e.pointerId!==pointer)return
+  const lines=digits[index],line=lines[lines.length-1]
+  const prev=line[line.length-1],p=point(e)
+  if(Math.hypot(p[0]-prev[0],p[1]-prev[1])>=2 && lines.reduce((a,l)=>a+l.length,0)<1900){
+    line.push(p)
+    redraw()
+  }
+}
+canvas.onpointermove=move
+canvas.onpointerup=canvas.onpointercancel=canvas.onlostpointercapture=e=>{
+  if(e.pointerId!==pointer)return
+  if(e.type==='pointerup')move(e)
+  pointer=null
+  put()
+}
+$('undo').onclick=()=>{if(pointer===null){digits[index].pop();drawPage()}}
+$('clear').onclick=()=>{if(pointer===null){digits[index]=[];drawPage()}}
+$('prev').onclick=()=>{if(pointer===null&&index>0){index--;drawPage()}}
+$('next').onclick=()=>{
+  if(pointer!==null||!enough(digits[index],index))return
+  if(editing||index===9)review()
+  else{index++; drawPage()}
+}
+function review(){
+  editing=false
+  show('review')
+  $('consent').checked=false
+  $('send').disabled=true
+  $('tiles').replaceChildren(...digits.map((lines,i)=>{
+    const tile=document.createElement('button'), drawing=document.createElement('canvas')
+    drawing.width=drawing.height=512
+    paint(drawing,lines)
+    tile.textContent=arabic(i)
+    tile.setAttribute('aria-label','تعديل الرقم '+names[i])
+    tile.append(drawing)
+    tile.onclick=()=>{if(!busy){editing=true;index=i;drawPage()}}
+    return tile
+  }))
+  put()
+}
+$('consent').onchange=()=>{$('send').disabled=!$('consent').checked||busy}
+const post=(path,body)=>fetch('/api/'+path,{method:'POST',headers:{'X-Invitation':invite,'Content-Type':'application/json'},body:JSON.stringify(body)})
+$('send').onclick=async()=>{
+  if(busy||!$('consent').checked)return
+  busy=$('send').disabled=$('consent').disabled=true
+  $('send').textContent='جارٍ الإرسال…'
+  $('error').textContent=''
+  try{
+    const res=await post('submit',{digits,id,consent:true})
+    if(res.ok&&(await res.json()).saved){
+      try{sessionStorage.removeItem(key);localStorage.setItem(key,'sent')}catch{}
+      message('شكرًا لمشاركتك!','تم استلام الأرقام العشرة. يمكنك الآن إغلاق الصفحة.',true)
+    }else{
+      $('error').textContent=({403:'رابط الدعوة غير صالح.',409:'تم استلام هذه الكتابة من قبل.',422:'تأكّد من أن كل رقم مكتوب بشكل مختلف ثم أعد المحاولة.',429:'اكتمل عدد المشاركات. شكرًا لك!'})[res.status]||'تعذّر الحفظ. أعد المحاولة.'
+    }
+  }catch{$('error').textContent='تحقّق من اتصالك بالإنترنت وأعد المحاولة. أرقامك محفوظة هنا.'}
+  finally{busy=$('send').disabled=$('consent').disabled=false;$('send').textContent='إرسال الأرقام العشرة'}
+}
+async function start(){
+  try{
+    const valid=/^[a-f0-9]{24}$/.test(invite)
+    const status=valid?(await post('check',{})).status:403
+    if(status===403){
+      message('اكتب الأرقام بخطّك','للمشاركة، افتح رابط الدعوة الكامل الذي أرسله لك فريق المشروع.')
+      return
+    }
+    if(status!==200)throw new Error('Connection error')
+    try{
+      if(localStorage.getItem(key)==='sent'){
+        message('وصلت مشاركتك بالفعل','شكرًا لك! لا حاجة لإرسال الأرقام مرة أخرى.',true)
+        return
+      }
+      const draft=JSON.parse(sessionStorage.getItem(key))
+      if(draft){({id,digits,index,editing}=draft)}
+    }catch{}
+    drawPage()
+  }catch{message('تعذّر الاتصال','تحقّق من اتصالك بالإنترنت ثم أعد المحاولة.',false,true)}
+}
+start()
+</script>
+</body></html>

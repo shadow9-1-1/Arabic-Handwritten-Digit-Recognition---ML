@@ -1,2 +1,144 @@
-# Arabic-Handwritten-Digit-Recognition---ML
-develop an intelligent classification system that receives an image containing one handwritten Arabic digit and predicts its numerical value.
+# Arabic Handwritten Digit Recognition
+
+The goal is to predict the value of one handwritten Eastern Arabic digit (٠ ١ ٢ ٣ ٤ ٥ ٦ ٧ ٨ ٩) per image.
+
+## Prepare the dataset
+
+We use [MADBase from the American University in Cairo](https://datacenter.aucegypt.edu/shazeem/),
+created by Sherif Abdelazeem and Ezzat El-Sherif. The original archives contain
+70,000 grayscale images from 700 writers. Each writer contributed ten examples
+of each digit. The filenames identify the writer, repetition and digit.
+
+Run these commands from the project root with Python 3.10 or newer. The script
+uses the built-in Windows `tar.exe` (bsdtar). On Linux install `libarchive-tools`.
+
+```sh
+python -m pip install -r requirements.txt
+python dataset.py
+```
+
+The first run downloads the two AUC archives into `data/raw/` and checks their
+SHA-256 digests. Subsequent runs reuse those files. The script verifies image
+dimensions, grayscale format, nonblank pixels and complete writer records.
+It saves three NumPy archives under `data/` and regenerates the preview below.
+
+![Five training writers, one row per writer and one column per digit](results/madbase_samples.png)
+
+## Split and duplicate policy
+
+| Split | Images | Writers | Use |
+| --- | ---: | ---: | --- |
+| Training | 49,943 | 500 | Fit preprocessing and models |
+| Validation | 9,989 | 100 | Tune settings and select a model |
+| Official test | 10,000 | 100 | Final evaluation |
+
+The official training pool contains 60,000 images. We keep the first occurrence
+of each pixel pattern, removing 56 repeated rows. We also exclude 12 distinct
+patterns that occur in the test set. These checks compare raw pixels only.
+Identical pixels can occur naturally, especially for simple strokes.
+The official test set stays unchanged, including one repeated row.
+
+We reserve 100 of the 600 training writers for validation using random seed 42.
+No writer or exact pixel pattern appears in more than one split.
+
+```python
+from dataset import load_split
+
+X_train, y_train, train_writers = load_split("train")
+X_val, y_val, val_writers = load_split("validation")
+```
+
+Images have shape `(N, 28, 28)` and use `uint8` pixels with dark ink on a
+white background. Labels are integers from 0 to 9. Use `load_split("test")`
+only for final evaluation.
+
+## External handwriting collection
+
+The public repository contains the collection tools and blank directories.
+Volunteer images, labels, review sheets and access keys stay private. On a
+fresh clone, run `python collect.py` to initialize an empty labels file and
+check the local counts. The MADBase preparation step works independently.
+
+### On-screen collection
+
+Open the [private review dashboard](https://bi-khattak-review-253.shadow-6431.chatgpt.site/)
+with the owner's ChatGPT account. It checks for complete submissions every five
+seconds while visible. Click a sample to enlarge it, then use the left and right
+keys to move between digits. The dashboard counts submitted sets before local
+duplicate checks. Each set ID matches the corresponding local filename prefix.
+Keep the separate [dashboard](sites/dashboard/) Site restricted to the owner.
+The public drawing page and the dashboard share a server-side signing secret
+for short-lived read access. Neither site embeds the private download key in HTML.
+
+Send the complete invitation link to five different people. Ask each person
+to use their own phone, write the ten digits naturally, review the labels and
+submit once. The same invitation works for everyone. The site stores anonymous
+strokes online even while this computer is off. Anyone with the full link can
+submit. The shared link cannot establish that five separate people participated.
+
+Double-click **Sync handwriting.cmd** or run `python sync_handwriting.py` to
+download all new sets. For automatic checks every minute, use
+`python sync_handwriting.py --watch`. It stops at five imported online sets
+or after 24 hours. The site still accepts further sets up to 50 submissions.
+Rerun the one-time sync to include them.
+
+Each online submission gets an anonymous ID such as `S001`. The importer draws
+each digit on a white 512 × 512 canvas, saves ten grayscale PNG files under
+`external_test/images/` and updates `external_test/labels.csv`. Check the
+labeled contact sheets in `collection/reviews/` against the handwritten marks.
+Only use verified images for external evaluation. Never use them for training,
+tuning, preprocessing decisions or model selection.
+
+Keep `data/collector.json` private. It holds the site URL, invitation code and
+private download key. To recover just the invitation, run the following command
+from the project folder.
+
+```sh
+python -c "import json; c=json.load(open('data/collector.json')); print(c['url']+'/#'+c['invite'])"
+```
+
+This repository includes source snapshots of the [collector](sites/collector/)
+and [dashboard](sites/dashboard/). Each has its own build instructions.
+Hosting project IDs are placeholders. For a separate deployment, configure
+the two origins in the Workers, dashboard page and sync script, and replace
+the placeholders with your own project IDs. Set the same `REVIEW_SIGNING_KEY`
+secret on both sites. Set independent `DRAW_INVITE` (24 lowercase hexadecimal
+characters) and `DRAW_EXPORT` secrets on the collector. Only the owner should
+create `data/collector.json`, with `url` set to the collector origin, `invite`
+set to the invitation code, and `export` set to the download key.
+
+Include the verified PNGs and labels when packaging the private course submission.
+
+### Optional paper collection
+
+Send the [Arabic photo guide](collection/handwriting-guide.png) to five different
+people who agree to have their handwriting included in the course submission.
+Each person writes all ten digits in their natural style on blank paper, with
+wide gaps, no boxes and no names. From left to right, the first row contains
+digits 0 through 4 and the second contains 5 through 9. A phone photo taken
+directly above the sheet is enough. Crop out the table and paper edges.
+
+Save the five photos locally as `collection/photos/1.jpg` through `5.jpg`.
+Use a different anonymous writer number for each person. Run from the project root
+with the actual extension of each file.
+
+```sh
+python collect.py collection/photos/1.jpg --writer 1
+python collect.py collection/photos/2.jpg --writer 2
+python collect.py collection/photos/3.jpg --writer 3
+python collect.py collection/photos/4.jpg --writer 4
+python collect.py collection/photos/5.jpg --writer 5
+```
+
+The tool uses whitespace between the two rows and five columns to infer labels
+from position. Review the sheet in `collection/reviews/` before typing `YES`.
+Each crop must show exactly one complete handwritten digit matching its label.
+If both rows start on the right, rerun with `--rtl`. If a crop is clipped or
+includes another mark, decline the save and straighten or retake the photo.
+Use `--preview` to generate a review sheet without saving any samples.
+
+Each confirmed photo adds ten PNGs in `external_test/images/` and ten rows to
+`external_test/labels.csv`. Run `python collect.py` to check the counts.
+The goal is at least 50 images, five distinct people and five examples per digit.
+Writer IDs alone cannot verify that the people are distinct. Keep the samples
+for external evaluation only. Never use them for training, tuning or model selection.
