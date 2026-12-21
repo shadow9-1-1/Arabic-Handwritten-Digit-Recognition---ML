@@ -38,6 +38,25 @@ It prepares the splits if they are missing. Figures in [results/eda](results/eda
 show class counts, handwriting from five writers, dark pixel coverage and
 strokes touching the image border. The notebook does not read volunteer data.
 
+## Preprocess digit images
+
+Section 2 of [project.ipynb](project.ipynb) uses [preprocessing.py](preprocessing.py)
+to prepare training, validation and test features. Native MADBase images keep
+their 28 × 28 layout. We infer polarity from each image border and scale the
+ink to float32 values from 0 to 1. The notebook retains the raw images and
+provides both normalized grids and 784-column matrices. Only the training
+split is used to inspect the target digit size and center.
+
+For one isolated digit on plain paper, the same functions accept a PNG or JPG.
+Non-native sizes are converted to a 28 × 28 canvas with the longer side of the
+digit scaled to 20 pixels. See the [preprocessing examples](results/preprocessing/).
+
+```python
+from preprocessing import preprocess_image
+
+features = preprocess_image("digit.png")  # (1, 784)
+```
+
 ## Split and duplicate policy
 
 | Split | Images | Writers | Use |
