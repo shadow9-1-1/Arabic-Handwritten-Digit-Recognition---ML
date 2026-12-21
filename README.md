@@ -82,6 +82,30 @@ label = int(model.classes_[index])
 print(label, "٠١٢٣٤٥٦٧٨٩"[label], f"{probabilities[index]:.1%}")
 ```
 
+## Support Vector Machine
+
+Section 4 of [project.ipynb](project.ipynb) compares a linear SVM and three RBF
+configurations using the same training and validation writers as Logistic
+Regression. Every fit uses the full training set, so running all four can take
+several minutes on a CPU. The notebook selects by validation macro F1 and saves
+the fitted classifier as `models/svm.joblib`. The selected RBF model with
+`C = 10` and `gamma ≈ 0.016945` reached 98.85% accuracy and 0.9885 macro F1 on
+9,989 validation images.
+
+The [SVM results](results/svm/) include kernel settings, validation scores, fit
+and prediction times, support vectors by class, a confusion matrix and example
+errors. The single-image timing comparison excludes file loading and preprocessing.
+The model uses pairwise voting with probability calibration disabled.
+
+```python
+import joblib
+from preprocessing import preprocess_image
+
+svm = joblib.load("models/svm.joblib")
+label = int(svm.predict(preprocess_image("digit.png"))[0])
+print(label, "٠١٢٣٤٥٦٧٨٩"[label])
+```
+
 ## Split and duplicate policy
 
 | Split | Images | Writers | Use |
