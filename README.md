@@ -106,6 +106,29 @@ label = int(svm.predict(preprocess_image("digit.png"))[0])
 print(label, "٠١٢٣٤٥٦٧٨٩"[label])
 ```
 
+## Neural network (MLP)
+
+Section 5 of [project.ipynb](project.ipynb) trains three multilayer perceptrons
+for 25 epochs each on the same training writers. It compares one and two hidden
+layers and two learning rates. The highest validation macro F1 came from the
+784 → 128 → 64 → 10 network with ReLU, Adam and a learning rate of 0.0005.
+At epoch 25 it reached 98.50% validation accuracy and 0.9850 macro F1.
+
+The [MLP results](results/mlp/) include per-epoch training and validation curves,
+configuration scores, a confusion matrix, error examples and a comparison of
+all three model families. The softmax score below is an uncalibrated estimate.
+
+```python
+import joblib
+from preprocessing import preprocess_image
+
+mlp = joblib.load("models/mlp.joblib")
+scores = mlp.predict_proba(preprocess_image("digit.png"))[0]
+index = scores.argmax()
+label = int(mlp.classes_[index])
+print(label, "٠١٢٣٤٥٦٧٨٩"[label], f"{scores[index]:.1%}")
+```
+
 ## Split and duplicate policy
 
 | Split | Images | Writers | Use |
